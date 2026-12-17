@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Julinox">
+<meta name="robots" content="noindex,nofollow">
+<title>Julinox Garage Workshop</title>
+
+<link rel="icon" href="favicon.ico?v=1" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="julinox-favicon-v1-32.png?v=1">
+
+<!-- iPhone/iPad: explicit unique filenames to avoid Safari's old cached "S" icon -->
+<link rel="apple-touch-icon" sizes="120x120" href="julinox-touch-v1-120.png?v=1">
+<link rel="apple-touch-icon" sizes="152x152" href="julinox-touch-v1-152.png?v=1">
+<link rel="apple-touch-icon" sizes="167x167" href="julinox-touch-v1-167.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="julinox-touch-v1-180.png?v=1">
+<link rel="apple-touch-icon-precomposed" href="julinox-touch-v1-180.png?v=1">
+
+<link rel="manifest" href="site.webmanifest?v=1">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Julinox">
+
+<style>
+:root{--bg:#0b0c0d;--panel:#151719;--gold:#FF791F;--gold2:#FFAD70;--text:#f4f5f5;--muted:#aeb3b7}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100vh;min-height:100dvh}
+#splash{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 35%,rgba(12,165,233,.12),transparent 35%),linear-gradient(180deg,#111315 0%,#090a0b 100%);color:var(--text);text-align:center;transition:opacity .35s ease,visibility .35s ease}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.logo{width:min(58vw,230px);max-height:120px;object-fit:contain;margin-bottom:20px;opacity:0;transform:translateY(8px) scale(.97);animation:logoIn .55s ease .08s forwards}
+.fallback-logo{font-weight:900;letter-spacing:2px;font-size:32px;color:var(--gold2);margin-bottom:20px}
+h1{margin:0;font-size:24px;letter-spacing:-.3px;opacity:0;animation:fadeUp .45s ease .22s forwards}
+.sub{margin:7px 0 24px;color:var(--muted);font-size:14px;opacity:0;animation:fadeUp .45s ease .32s forwards}
+.loader{width:42px;height:42px;border-radius:50%;border:3px solid rgba(12,165,233,.18);border-top-color:var(--gold2);animation:spin .8s linear infinite,fadeIn .35s ease .42s both}
+.loading-text{margin-top:14px;font-size:13px;color:#d7dadd;animation:fadeIn .35s ease .48s both}
+#workshop{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:var(--bg);opacity:0;transition:opacity .28s ease}
+#workshop.ready{opacity:1}
+#fallback{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:28px;background:var(--bg);color:var(--text);text-align:center}
+#fallback .box{width:min(100%,380px);padding:24px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.08)}
+#fallback a{display:block;margin-top:16px;padding:15px 18px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#111;font-weight:800;text-decoration:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes logoIn{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+:root{--gold:#FF6200;--gold2:#FF791F} #fallback a{color:#111} .logo{max-height:120px}
+</style>
+</head>
+<body>
+<div id="splash">
+<img class="logo" src="logo-julinox.png?v=1" alt="Julinox Garage">
+<h1>Julinox Garage Workshop</h1>
+<div class="sub">Control interno de taller</div>
+<div class="loader" aria-hidden="true"></div>
+<div class="loading-text">Cargando sistema...</div>
+</div>
+
+<iframe id="workshop" title="Julinox Garage Workshop" allow="clipboard-read; clipboard-write; web-share" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+<div id="fallback">
+  <div class="box">
+    <strong>Julinox Garage Workshop</strong>
+    <p>No fue posible cargar el sistema dentro de esta página.</p>
+    <a id="directLink" href="#">Abrir Workshop</a>
+  </div>
+</div>
+
+<script>
+const splash=document.getElementById('splash');
+const frame=document.getElementById('workshop');
+const fallback=document.getElementById('fallback');
+// Pega aquí la URL /exec del NUEVO despliegue de Julinox Garage después de probarlo.
+const APP_URL = 'PEGAR_URL_EXEC_NUEVA';
+const startedAt=Date.now();
+const minSplashMs=1200;
+let revealed=false;
+
+function revealApp(){
+  if(revealed) return;
+  revealed=true;
+  const elapsed=Date.now()-startedAt;
+  const wait=Math.max(0,minSplashMs-elapsed);
+  setTimeout(()=>{
+    frame.classList.add('ready');
+    requestAnimationFrame(()=>splash.classList.add('hide'));
+  },wait);
+}
+
+frame.addEventListener('load',()=>{if(frame.getAttribute('src'))revealApp();});
+frame.addEventListener('error',()=>{
+  splash.classList.add('hide');
+  frame.style.display='none';
+  fallback.style.display='flex';
+});
+if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(APP_URL)){
+  document.getElementById('directLink').href=APP_URL;frame.src=APP_URL;
+  setTimeout(()=>{if(!revealed)revealApp();},7000);
+}else{ splash.classList.add('hide');frame.style.display='none';fallback.style.display='flex';fallback.querySelector('p').textContent='Falta configurar la nueva URL de Julinox Garage.';document.getElementById('directLink').style.display='none'; } 
+</script>
+</body>
+</html>
